@@ -1,0 +1,43 @@
+package: gocnv
+dir: "./.gen/gocnv"
+
+types:
+  - name: SliceString
+    go: "[]string"
+  - name: Int16
+    go: int16
+  - name: Bool
+    go: bool
+  - name: DayOfWeek
+    go: time.Weekday
+    import: "time"
+
+templates:
+  basic: |
+    func To{{.Conv}}{{.Type}}{{.Suffix}}(v {{.ArgType}}) {{.Pkg}}.Val[{{.ArgType}}] {
+    	return {{.Pkg}}.From(v)
+    }
+
+  cast: |
+    func Convert{{.Type}}{{.ReturnTypeSuffix}}(v {{.ArgType}}) {{.ReturnType}} {
+        return {{.ReturnType}}(v)
+    }
+
+converters:
+  - name: Omit
+    import: github.com/aarondl/opt/omit
+    package: omit
+    templates: [ basic ]
+    generateNullable: true
+    types: [ SliceString, Int16 ]
+
+  - name: "Null"
+    import: github.com/aarondl/opt/null
+    package: "null"
+    templates: [ basic ]
+    excludeTypes: [ Bool ]
+
+  - name: CastDayOfWeek
+    templates: [ cast ]
+    types: [ DayOfWeek ]
+    returnTypes: [ "int32", "int16", "time.Weekday" ]
